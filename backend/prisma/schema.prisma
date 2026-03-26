@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLEADO
+}
+
+enum ProductStatus {
+  ACTIVO
+  INACTIVO
+}
+
+enum InventoryMovementType {
+  INGRESO_COMPRA
+  SALIDA_PEDIDO
+  AJUSTE_MANUAL
+  DEVOLUCION
+}
+
+enum PurchaseStatus {
+  BORRADOR
+  REGISTRADA
+  RECIBIDA
+  ANULADA
+}
+
+enum OrderStatus {
+  PENDIENTE
+  APROBADO
+  ENTREGADO
+  CANCELADO
+}
+
+model User {
+  id           Int                 @id @default(autoincrement())
+  name         String
+  email        String              @unique
+  passwordHash String
+  role         UserRole            @default(EMPLEADO)
+  isActive     Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  movements    InventoryMovement[]
+}
+
+model Product {
+  id                  Int                 @id @default(autoincrement())
+  sku                 String              @unique
+  name                String
+  description         String?
+  category            String?
+  unit                String
+  stock               Int                 @default(0)
+  minimumStock        Int                 @default(0)
+  priceWithoutTax     Float             
+  priceWithTax        Float             
+  principalSupplierId Int?
+  status              ProductStatus       @default(ACTIVO)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  principalSupplier   Supplier?           @relation(fields: [principalSupplierId], references: [id])
+  purchaseItems       PurchaseItem[]
+  orderItems          OrderItem[]
+  proformaItems       ProformaItem[]
+  movements           InventoryMovement[]
+}
+
+model Customer {
+  id             Int        @id @default(autoincrement())
+  name           String
+  identification String?
+  phone          String?
+  email          String?
+  address        String?
+  notes          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  orders         Order[]
+  proformas      Proforma[]
+}
+
+model Supplier {
+  id             Int        @id @default(autoincrement())
+  name           String
+  identification String?
+  phone          String?
+  email          String?
+  address        String?
+  notes          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  products       Product[]
+  purchases      Purchase[]
+}
+
+model Purchase {
+  id               Int            @id @default(autoincrement())
+  number           String         @unique
+  supplierId       Int
+  purchaseDate     DateTime
+  invoiceNumber    String?
+  subtotal         Float        
+  tax              Float        
+  total            Float        
+  notes            String?
+  status           PurchaseStatus @default(BORRADOR)
+  inventoryApplied Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  supplier         Supplier       @relation(fields: [supplierId], references: [id])
+  items            PurchaseItem[]
+}
+
+model PurchaseItem {
+  id                  Int      @id @default(autoincrement())
+  purchaseId          Int
+  productId           Int
+  quantity            Int
+  unitCostWithoutTax  Float  
+  unitCostWithTax     Float  
+  lineSubtotal        Float  
+  lineTax             Float  
+  lineTotal           Float  
+  purchase            Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product             Product  @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  number           String      @unique
+  orderDate        DateTime
+  customerId       Int
+  subtotal         Float     
+  tax              Float     
+  total            Float     
+  notes            String?
+  status           OrderStatus @default(PENDIENTE)
+  inventoryApplied Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  customer         Customer    @relation(fields: [customerId], references: [id])
+  items            OrderItem[]
+}
+
+model OrderItem {
+  id                  Int      @id @default(autoincrement())
+  orderId             Int
+  productId           Int
+  quantity            Int
+  unitPriceWithoutTax Float  
+  unitPriceWithTax    Float  
+  lineSubtotal        Float  
+  lineTax             Float  
+  lineTotal           Float  
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product             Product  @relation(fields: [productId], references: [id])
+}
+
+model Proforma {
+  id           Int            @id @default(autoincrement())
+  number       String         @unique
+  issueDate    DateTime
+  validityDays Int            @default(15)
+  customerId   Int
+  subtotal     Float        
+  tax          Float        
+  total        Float        
+  notes        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  customer     Customer       @relation(fields: [customerId], references: [id])
+  items        ProformaItem[]
+}
+
+model ProformaItem {
+  id                  Int      @id @default(autoincrement())
+  proformaId          Int
+  productId           Int
+  quantity            Int
+  unitPriceWithoutTax Float  
+  unitPriceWithTax    Float  
+  lineSubtotal        Float  
+  lineTax             Float  
+  lineTotal           Float  
+  proforma            Proforma @relation(fields: [proformaId], references: [id], onDelete: Cascade)
+  product             Product  @relation(fields: [productId], references: [id])
+}
+
+model InventoryMovement {
+  id            Int                   @id @default(autoincrement())
+  createdAt     DateTime              @default(now())
+  type          InventoryMovementType
+  productId     Int
+  quantity      Int
+  previousStock Int
+  newStock      Int
+  userId        Int?
+  referenceType String?
+  referenceId   Int?
+  observation   String?
+  product       Product               @relation(fields: [productId], references: [id])
+  user          User?                 @relation(fields: [userId], references: [id])
+}
+
+model BusinessSettings {
+  id             Int      @id @default(1)
+  companyName    String
+  commercialName String
+  identification String?
+  phone          String?
+  email          String?
+  address        String?
+  taxRate        Float  
+  currency       String   @default("USD")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

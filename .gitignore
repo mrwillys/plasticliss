@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+backend/prisma/inventario.db
+backend/prisma/inventario.db-journal
+backend/src/data/*.pdf
+*.log

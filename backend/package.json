@@ -1,0 +1,32 @@
+{
+  "name": "plasticliss-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "seed": "node prisma/seed.js",
+    "migrate:data:export-sqlite": "node scripts/export-sqlite-data.js",
+    "migrate:data:import-postgres": "node scripts/import-postgres-data.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "better-sqlite3": "^11.10.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "puppeteer": "^24.40.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0",
+    "prisma": "^6.5.0"
+  }
+}

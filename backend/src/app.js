@@ -11,3 +11,7 @@ app.use("/api", routes);
 app.use(errorHandler);
 
 module.exports = app;
+
+app.get("/", (req, res) => {
+  res.send("Backend Plasticliss funcionando correctamente 🚀");
+});
